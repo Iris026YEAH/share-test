@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>分享测试</title>
+<style>body{font:17px/1.7 sans-serif;margin:0 auto;max-width:520px;padding:20px;background:#faf8f4;color:#222}button{display:block;width:100%;padding:16px;margin:12px 0;font-size:18px;border:0;border-radius:12px;background:#8a5a3c;color:#fff}button:disabled{opacity:.4}button.b{background:#e6ddd0;color:#222}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.g img{width:100%;display:block}pre{white-space:pre-wrap;background:#fff;padding:12px;border-radius:8px;font:inherit}#log{font-size:15px;color:#555;white-space:pre-wrap}</style></head><body>
+<h2>分享测试</h2>
+<button id="go" disabled>图片准备中…</button>
+<button id="t" class="b">复制标题</button>
+<button id="c" class="b">只复制正文</button>
+<div id="log" role="status"></div>
+<div class="g" id="g"></div>
+<pre id="body">这是一段测试正文，第一行。
+
+空一行之后的第二段，看换行还在不在。
+
+#测试 #传统文化 #读书笔记</pre>
+<script>
+const $=i=>document.getElementById(i),log=s=>$('log').textContent+=s+'\n';
+const text=$('body').textContent,title='这是测试标题';let files=[];
+for(let i=1;i<=7;i++){const m=new Image();m.src=i+'.png';m.alt='第'+i+'张';$('g').append(m)}
+async function copy(s,n){try{await navigator.clipboard.writeText(s);log('✅ 已复制'+n)}catch(e){log('❌ 复制'+n+'失败：'+e.name)}}
+$('t').onclick=()=>copy(title,'标题');$('c').onclick=()=>copy(text,'正文');
+(async()=>{try{
+files=await Promise.all([1,2,3,4,5,6,7].map(async i=>{const r=await fetch(i+'.png');if(!r.ok)throw Error('第'+i+'张 '+r.status);return new File([await r.blob()],'test_0'+i+'.png',{type:'image/png'})}));
+if(navigator.canShare&&navigator.canShare({files})){$('go').disabled=false;$('go').textContent='发到小红书（7 张图）'}
+else{$('go').textContent='这个浏览器不能分享图片';log('❌ 换 Chrome 再打开试试')}
+}catch(e){$('go').textContent='图片没加载好，刷新再试';log('❌ '+e.message)}})();
+$('go').onclick=async()=>{const p=copy(text,'正文');try{await navigator.share({files});log('✅ 图片已交给分享菜单')}catch(e){log(e.name==='AbortError'?'分享取消了':'❌ 分享失败：'+e.name+' '+e.message)}await p};
+</script></body></html>
